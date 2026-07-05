@@ -1,0 +1,64 @@
+<section class="page-shell">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Projects</p>
+      <h1>Project overview</h1>
+      <p>Create a project under one of your teams and open tasks from the shared navigation.</p>
+    </div>
+  </div>
+
+  <div class="create-panel surface-panel">
+    <label class="field-label">
+      Team
+      <select [(ngModel)]="form.teamId">
+        <option [ngValue]="0" disabled>Select a team</option>
+        <option *ngFor="let team of teams" [ngValue]="team.id">{{ team.name }}</option>
+      </select>
+    </label>
+
+    <label class="field-label">
+      Project name
+      <input type="text" [(ngModel)]="form.name" placeholder="Launch campaign" />
+    </label>
+
+    <label class="field-label">
+      Description
+      <input type="text" [(ngModel)]="form.description" placeholder="Optional notes" />
+    </label>
+
+    <button type="button" class="btn btn-primary" (click)="createProject()">Create project</button>
+  </div>
+
+  <div class="summary-grid">
+    <article class="stat-card surface-panel">
+      <p>Total projects</p>
+      <h3>{{ projects.length }}</h3>
+      <span>Across your workspace</span>
+    </article>
+
+    <article class="stat-card surface-panel">
+      <p>Active projects</p>
+      <h3>{{ activeProjectsCount }}</h3>
+      <span>Currently in motion</span>
+    </article>
+
+    <article class="stat-card surface-panel">
+      <p>Teams linked</p>
+      <h3>{{ teams.length }}</h3>
+      <span>Ready for planning</span>
+    </article>
+  </div>
+
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
+
+  <div class="project-grid">
+    <p class="empty-state" *ngIf="projects.length === 0">No projects yet. Add one to keep your roadmap visible.</p>
+    <article class="project-card surface-panel" *ngFor="let project of projects">
+      <h2>{{ project.name }}</h2>
+      <p>{{ project.description || 'No description provided.' }}</p>
+      <p class="meta">Team ID: {{ project.team_id }} • Status: {{ project.status || 'active' }}</p>
+      <a routerLink="/tasks">Open tasks</a>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,183 @@
+<section class="page-shell">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Tasks</p>
+      <h1>Task board</h1>
+      <p>Create, update, and manage tasks for any project in your teams.</p>
+    </div>
+  </div>
+
+  <div class="toolbar surface-panel">
+    <label>
+      Project
+      <select [(ngModel)]="selectedProjectId" (change)="onProjectChange()">
+        <option [ngValue]="0" disabled>Select a project</option>
+        <option *ngFor="let project of projects" [ngValue]="project.id">{{ project.name }}</option>
+      </select>
+    </label>
+
+    <button type="button" class="btn btn-primary" (click)="startCreate()">New task</button>
+  </div>
+
+  <div class="summary-grid">
+    <article class="stat-card surface-panel">
+      <p>Total tasks</p>
+      <h3>{{ totalTasks }}</h3>
+      <span>{{ selectedProjectName }}</span>
+    </article>
+
+    <article class="stat-card surface-panel">
+      <p>To do</p>
+      <h3>{{ todoTasks.length }}</h3>
+      <span>{{ selectedProjectName }}</span>
+    </article>
+
+    <article class="stat-card surface-panel">
+      <p>In progress</p>
+      <h3>{{ inProgressTasks.length }}</h3>
+      <span>{{ selectedProjectName }}</span>
+    </article>
+
+    <article class="stat-card surface-panel">
+      <p>High priority</p>
+      <h3>{{ highPriorityTasks }}</h3>
+      <span>{{ selectedProjectName }}</span>
+    </article>
+  </div>
+
+  <div class="task-form-card surface-panel surface-panel--tinted" *ngIf="selectedProjectId">
+    <h2>{{ editingTaskId ? 'Edit task' : 'Create task' }}</h2>
+
+    <form class="task-form" (ngSubmit)="submit()">
+      <label class="field-label">
+        Title
+        <input type="text" [(ngModel)]="form.title" name="title" placeholder="Plan sprint" />
+      </label>
+
+      <label class="field-label">
+        Description
+        <textarea [(ngModel)]="form.description" name="description" rows="3" placeholder="Add notes"></textarea>
+      </label>
+
+      <div class="row-grid form-grid two">
+        <label class="field-label">
+          Status
+          <select [(ngModel)]="form.status" name="status">
+            <option value="todo">To do</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+
+        <label class="field-label">
+          Priority
+          <select [(ngModel)]="form.priority" name="priority">
+            <option value="low">Low</option>
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label class="field-label">
+          Assignee ID
+          <input type="number" [(ngModel)]="form.assigneeId" name="assigneeId" min="1" />
+        </label>
+
+        <label class="field-label">
+          Due date
+          <input type="date" [(ngModel)]="form.dueDate" name="dueDate" />
+        </label>
+
+        <label class="field-label">
+          Order
+          <input type="number" [(ngModel)]="form.orderIndex" name="orderIndex" min="0" />
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ editingTaskId ? 'Update task' : 'Create task' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="startCreate()">Reset</button>
+      </div>
+    </form>
+  </div>
+
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
+
+  <div class="board-grid">
+    <section class="board-column">
+      <h2>To do</h2>
+      <p class="empty-state" *ngIf="todoTasks.length === 0">No tasks in this phase yet. Add one to start tracking work.</p>
+      <article class="task-card surface-panel" *ngFor="let task of todoTasks">
+        <div class="task-card-header">
+          <div>
+            <p class="task-title">{{ task.title }}</p>
+            <p class="task-copy">{{ task.description || 'No description' }}</p>
+          </div>
+          <span class="status-pill todo">To do</span>
+        </div>
+
+        <div class="task-badges">
+          <span class="task-badge priority-badge" [ngClass]="task.priority">Priority: {{ task.priority }}</span>
+          <span class="task-badge">Assignee: {{ task.assignee_id ?? 'Unassigned' }}</span>
+          <span class="task-badge" *ngIf="task.due_date">Due: {{ task.due_date }}</span>
+        </div>
+
+        <div class="task-actions">
+          <button type="button" class="btn btn-primary" (click)="startEdit(task)">Edit</button>
+          <button type="button" class="btn btn-danger" (click)="deleteTask(task)">Delete</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="board-column">
+      <h2>In progress</h2>
+      <p class="empty-state" *ngIf="inProgressTasks.length === 0">Nothing is currently in progress. Move a task here when you start work.</p>
+      <article class="task-card surface-panel" *ngFor="let task of inProgressTasks">
+        <div class="task-card-header">
+          <div>
+            <p class="task-title">{{ task.title }}</p>
+            <p class="task-copy">{{ task.description || 'No description' }}</p>
+          </div>
+          <span class="status-pill in_progress">In progress</span>
+        </div>
+
+        <div class="task-badges">
+          <span class="task-badge priority-badge" [ngClass]="task.priority">Priority: {{ task.priority }}</span>
+          <span class="task-badge">Assignee: {{ task.assignee_id ?? 'Unassigned' }}</span>
+          <span class="task-badge" *ngIf="task.due_date">Due: {{ task.due_date }}</span>
+        </div>
+
+        <div class="task-actions">
+          <button type="button" class="btn btn-primary" (click)="startEdit(task)">Edit</button>
+          <button type="button" class="btn btn-danger" (click)="deleteTask(task)">Delete</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="board-column">
+      <h2>Done</h2>
+      <p class="empty-state" *ngIf="doneTasks.length === 0">No completed tasks yet. Mark work as done to keep your board current.</p>
+      <article class="task-card surface-panel" *ngFor="let task of doneTasks">
+        <div class="task-card-header">
+          <div>
+            <p class="task-title">{{ task.title }}</p>
+            <p class="task-copy">{{ task.description || 'No description' }}</p>
+          </div>
+          <span class="status-pill done">Done</span>
+        </div>
+
+        <div class="task-badges">
+          <span class="task-badge priority-badge" [ngClass]="task.priority">Priority: {{ task.priority }}</span>
+          <span class="task-badge">Assignee: {{ task.assignee_id ?? 'Unassigned' }}</span>
+          <span class="task-badge" *ngIf="task.due_date">Due: {{ task.due_date }}</span>
+        </div>
+
+        <div class="task-actions">
+          <button type="button" class="btn btn-primary" (click)="startEdit(task)">Edit</button>
+          <button type="button" class="btn btn-danger" (click)="deleteTask(task)">Delete</button>
+        </div>
+      </article>
+    </section>
+  </div>
+</section>

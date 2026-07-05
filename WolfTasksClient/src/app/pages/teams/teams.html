@@ -1,0 +1,52 @@
+<section class="page-shell">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Teams</p>
+      <h1>Your teams</h1>
+      <p>Create a new team or open projects and tasks from the main navigation.</p>
+    </div>
+  </div>
+
+  <div class="create-panel surface-panel">
+    <label class="field-label">
+      New team
+      <input type="text" [(ngModel)]="newTeamName" placeholder="Core Team" />
+    </label>
+    <button type="button" class="btn btn-primary" (click)="createTeam()">Create team</button>
+  </div>
+
+  <div class="summary-grid">
+    <article class="stat-card surface-panel">
+      <p>Total teams</p>
+      <h3>{{ teams.length }}</h3>
+      <span>Active workspaces</span>
+    </article>
+
+    <article class="stat-card surface-panel">
+      <p>Members</p>
+      <h3>{{ totalMembers }}</h3>
+      <span>Across all teams</span>
+    </article>
+
+    <article class="stat-card surface-panel">
+      <p>Quick access</p>
+      <h3>3</h3>
+      <span>Projects, tasks, teams</span>
+    </article>
+  </div>
+
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
+
+  <div class="team-grid">
+    <p class="empty-state" *ngIf="teams.length === 0">No teams yet. Create one to start organizing work.</p>
+    <article class="team-card surface-panel" *ngFor="let team of teams">
+      <h2>{{ team.name }}</h2>
+      <p class="team-meta">{{ team.members_count ?? 1 }} members</p>
+      <div class="card-actions">
+        <a routerLink="/projects">Manage projects</a>
+        <a routerLink="/tasks">View tasks</a>
+      </div>
+    </article>
+  </div>
+</section>

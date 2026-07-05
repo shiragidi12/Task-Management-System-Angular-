@@ -1,0 +1,66 @@
+<section class="auth-shell">
+  <div class="auth-layout">
+    <aside class="auth-copy">
+      <p class="eyebrow">WolfTasks</p>
+      <h1>Keep work, teams, and projects moving in one calm workspace.</h1>
+      <p class="subtitle">
+        Manage priorities faster with a modern dashboard, clear project views, and secure access for every teammate.
+      </p>
+
+      <div class="auth-highlight">
+        <div class="highlight-tile">
+          <strong>3x</strong>
+          <span>faster task updates</span>
+        </div>
+        <div class="highlight-tile">
+          <strong>24/7</strong>
+          <span>shared visibility</span>
+        </div>
+        <div class="highlight-tile">
+          <strong>100%</strong>
+          <span>team alignment</span>
+        </div>
+      </div>
+
+      <ul class="auth-features">
+        <li>✔️ Team and project overview in one place</li>
+        <li>✔️ Simple task tracking with clear priorities</li>
+        <li>✔️ Professional visuals built for daily collaboration</li>
+      </ul>
+    </aside>
+
+    <div class="auth-card">
+      <p class="eyebrow">{{ isLogin ? 'Welcome back' : 'Create your account' }}</p>
+      <h1>{{ isLogin ? 'Sign in' : 'Create account' }}</h1>
+      <p class="subtitle">
+        {{ isLogin ? 'Use your account to manage teams, projects, and tasks.' : 'Create your account to begin organizing your team work.' }}
+      </p>
+
+      <form (ngSubmit)="submit()" class="auth-form">
+        <label *ngIf="!isLogin">
+          Name
+          <input type="text" [(ngModel)]="name" name="name" placeholder="Jordan Lee" required />
+        </label>
+
+        <label>
+          Email
+          <input type="email" [(ngModel)]="email" name="email" placeholder="you@example.com" required />
+        </label>
+
+        <label>
+          Password
+          <input type="password" [(ngModel)]="password" name="password" placeholder="Enter your password" required />
+        </label>
+
+        <button type="submit">{{ isLogin ? 'Sign in' : 'Register' }}</button>
+      </form>
+
+      <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+      <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
+
+      <button type="button" class="toggle-link" (click)="toggleMode()">
+        {{ isLogin ? 'Need an account? Register' : 'Already have an account? Sign in' }}
+      </button>
+    </div>
+  </div>
+</section>
